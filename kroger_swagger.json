@@ -1,0 +1,770 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Kroger Enriched Omnichannel API Spec (Public & Partner) - GET only",
+    "version": "v1.0.0",
+    "description": "Combined GET endpoints from Kroger Public and Partner Postman collections. OAuth2 security applied globally. Each 200 response contains one example body (from Postman when available, otherwise a sensible example)."
+  },
+  "servers": [
+    {
+      "url": "https://api.kroger.com/v1",
+      "description": "Kroger API Base URL"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "kroger_oauth2": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://api.kroger.com/v1/connect/oauth2/token",
+            "scopes": {
+              "product.compact": "Access product compact scopes",
+              "profile.exists": "Check for profile existence",
+              "profile.compact": "Read compact profile data",
+              "cart.basic:read": "Read cart data",
+              "cart.basic:write": "Modify cart (write) - not included here"
+            }
+          },
+          "authorizationCode": {
+            "authorizationUrl": "https://api.kroger.com/v1/connect/oauth2/authorize",
+            "tokenUrl": "https://api.kroger.com/v1/connect/oauth2/token",
+            "scopes": {
+              "profile.compact": "Read compact profile data",
+              "cart.basic:write": "Add items to cart"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {}
+  },
+  "security": [
+    {
+      "kroger_oauth2": []
+    }
+  ],
+  "paths": {
+    "/identity/profile": {
+      "get": {
+        "summary": "Profile information",
+        "description": "Provides access to an authenticated customer's profile information. Note: the customer must be authenticated using the OAuth2 Authorization Code grant type.",
+        "responses": {
+          "200": {
+            "description": "OK - customer profile",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "firstName": "<string>",
+                    "lastName": "<string>",
+                    "addresses": [
+                      {
+                        "addressLine1": "<string>",
+                        "addressLine2": "<string>",
+                        "city": "<string>",
+                        "stateCode": "<string>",
+                        "postalCode": "<string>",
+                        "countryCode": "<string>",
+                        "addressType": "<string>"
+                      }
+                    ],
+                    "loyalty": {
+                      "cardNumber": "<string>"
+                    },
+                    "id": "<string>",
+                    "email": "<string>",
+                    "phoneNumbers": [
+                      {
+                        "type": "<string>",
+                        "value": "<string>"
+                      }
+                    ]
+                  },
+                  "meta": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/profile/loyalty": {
+      "get": {
+        "summary": "Profile loyalty information",
+        "description": "Provides access to an authenticated customer's loyalty information. Note: requires Authorization Code grant type.",
+        "responses": {
+          "200": {
+            "description": "OK - loyalty",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "loyalty": {
+                      "cardNumber": "<string>"
+                    }
+                  },
+                  "meta": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/profile/invoke/exists": {
+      "get": {
+        "summary": "Profile query (exists)",
+        "description": "Determine if a customer's profile exists by using their email address.",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The customer's email address."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK - profile existence returned",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "exists": true
+                  },
+                  "meta": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products": {
+      "get": {
+        "summary": "Product list",
+        "description": "Provides access to a list of products. To return price/availability/aisle you must include filter.locationId.",
+        "parameters": [
+          {
+            "name": "filter.term",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "A search term to filter product results (e.g., milk, bread)."
+          },
+          {
+            "name": "filter.locationId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The locationId of the store you want results limited to. Required for price/availability."
+          },
+          {
+            "name": "filter.productId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated list of productIds. When used, other query parameters are ignored."
+          },
+          {
+            "name": "filter.brand",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Brand filter (case-sensitive). Use '|' to separate multiple brands."
+          },
+          {
+            "name": "filter.fulfillment",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Fulfillment types (e.g., ais, csp, dth, sth)"
+          },
+          {
+            "name": "filter.start",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Number of products to skip (paging start)."
+          },
+          {
+            "name": "filter.limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Number of products to return."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK - product list",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "productId": "12345678",
+                      "upc": "0001111040101",
+                      "brand": "Acme",
+                      "description": "Acme Whole Milk 1L",
+                      "size": "1 L",
+                      "prices": [
+                        {
+                          "locationId": "9876",
+                          "price": 2.99,
+                          "currency": "USD",
+                          "availability": "InStock",
+                          "aisleLocation": "Dairy - Aisle 5"
+                        }
+                      ]
+                    },
+                    {
+                      "productId": "87654321",
+                      "upc": "0002222040102",
+                      "brand": "Acme",
+                      "description": "Acme Bread",
+                      "size": "500 g",
+                      "prices": []
+                    }
+                  ],
+                  "meta": {
+                    "pagination": {
+                      "total": 2,
+                      "start": 0,
+                      "limit": 25
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products/{id}": {
+      "get": {
+        "summary": "Product details",
+        "description": "Access the details of a specific product by productId or UPC. To get price/availability/aisle include filter.locationId.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "ProductId or UPC"
+          },
+          {
+            "name": "filter.locationId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The locationId to fetch price/availability for this product."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK - product details",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "productId": "12345678",
+                    "upc": "0001111040101",
+                    "brand": "Acme",
+                    "description": "Acme Whole Milk 1L",
+                    "size": "1 L",
+                    "nutritionalInfo": {
+                      "calories": 150,
+                      "fat": "8g",
+                      "protein": "8g"
+                    },
+                    "prices": [
+                      {
+                        "locationId": "9876",
+                        "price": 2.99,
+                        "currency": "USD",
+                        "availability": "InStock",
+                        "aisleLocation": "Dairy - Aisle 5"
+                      }
+                    ]
+                  },
+                  "meta": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/locations": {
+      "get": {
+        "summary": "Location list",
+        "description": "Return a list of locations matching given criteria. One of the starting-point filters is required: filter.zipCode.near, filter.latLong.near, or filter.lat.near & filter.lon.near.",
+        "parameters": [
+          {
+            "name": "filter.zipCode.near",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Zip code to search near."
+          },
+          {
+            "name": "filter.latLong.near",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Latitude,longitude pair (e.g., 39.95,-75.17)."
+          },
+          {
+            "name": "filter.lat.near",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "filter.lon.near",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "filter.radiusInMiles",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "filter.limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "filter.chain",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "filter.department",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK - location list",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "locationId": "9876",
+                      "name": "Kroger #9876",
+                      "address": {
+                        "addressLine1": "123 Main St",
+                        "city": "Cincinnati",
+                        "state": "OH",
+                        "postalCode": "45202"
+                      },
+                      "distance": 2.5
+                    }
+                  ],
+                  "meta": {
+                    "pagination": {
+                      "total": 1,
+                      "start": 0,
+                      "limit": 10
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/locations/{locationId}": {
+      "get": {
+        "summary": "Location details",
+        "description": "Provides access to details for a specific location by locationId.",
+        "parameters": [
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK - location details",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "locationId": "9876",
+                    "name": "Kroger #9876",
+                    "address": {
+                      "addressLine1": "123 Main St",
+                      "city": "Cincinnati",
+                      "state": "OH",
+                      "postalCode": "45202",
+                      "countryCode": "US"
+                    },
+                    "hours": "6:00 AM - 11:00 PM"
+                  },
+                  "meta": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chains": {
+      "get": {
+        "summary": "Chain list",
+        "description": "Provides a list of all chains owned by The Kroger Co.",
+        "responses": {
+          "200": {
+            "description": "OK - chain list",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "name": "Kroger",
+                      "chainId": "kroger"
+                    },
+                    {
+                      "name": "Ralphs",
+                      "chainId": "ralphs"
+                    }
+                  ],
+                  "meta": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chains/{name}": {
+      "get": {
+        "summary": "Chain details",
+        "description": "Provides details of a specific chain by name.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Chain name identifier"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK - chain details",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "name": "Kroger",
+                    "chainId": "kroger",
+                    "description": "The Kroger Co. chain"
+                  },
+                  "meta": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/departments": {
+      "get": {
+        "summary": "Department list",
+        "description": "Provides access to a list of all departments.",
+        "responses": {
+          "200": {
+            "description": "OK - department list",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "departmentId": "100",
+                      "name": "Grocery"
+                    },
+                    {
+                      "departmentId": "200",
+                      "name": "Dairy"
+                    }
+                  ],
+                  "meta": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/departments/{id}": {
+      "get": {
+        "summary": "Department details",
+        "description": "Get details for a specific department by departmentId.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK - department details",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "departmentId": "100",
+                    "name": "Grocery",
+                    "description": "Grocery items"
+                  },
+                  "meta": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/carts": {
+      "get": {
+        "summary": "User carts list",
+        "description": "Return a list of carts that belong to an authenticated customer. Customer must be authenticated using Authorization Code grant type.",
+        "responses": {
+          "200": {
+            "description": "OK - carts list",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "cartId": "cart_abc123",
+                      "ownerId": "user_123",
+                      "items": [
+                        {
+                          "productId": "12345678",
+                          "quantity": 2
+                        }
+                      ],
+                      "createdAt": "2025-10-01T12:00:00Z"
+                    }
+                  ],
+                  "meta": {
+                    "pagination": {
+                      "total": 1,
+                      "start": 0,
+                      "limit": 10
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/carts/{id}": {
+      "get": {
+        "summary": "Cart by ID",
+        "description": "Access an authenticated customer's cart by cart ID. Requires Authorization Code grant type.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Cart identifier"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK - cart details",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "cartId": "cart_abc123",
+                    "ownerId": "user_123",
+                    "items": [
+                      {
+                        "productId": "12345678",
+                        "quantity": 2,
+                        "modality": "<string>"
+                      }
+                    ],
+                    "meta": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/courier/deliveries": {
+      "get": {
+        "summary": "Get deliveries",
+        "description": "List available deliveries for courier confirmation. Optional filter.followingAction may be used (CONFIRM, CONFIRM_EDITING, CONFIRM_CANCELLATION).",
+        "parameters": [
+          {
+            "name": "filter.followingAction",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Next action for a delivery (e.g., CONFIRM)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK - deliveries",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "deliveryId": "del_001",
+                      "orderId": "ord_001",
+                      "status": "PendingConfirmation",
+                      "pickupTime": "2025-10-15T14:00:00Z"
+                    }
+                  ],
+                  "meta": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/courier/deliveries/non-delivered": {
+      "get": {
+        "summary": "Get non-delivered",
+        "description": "List of outstanding/non-delivered deliveries.",
+        "responses": {
+          "200": {
+            "description": "OK - non-delivered list",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "deliveryId": "del_002",
+                      "status": "PendingConfirmation",
+                      "orderId": "ord_002"
+                    }
+                  ],
+                  "meta": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/connect/oauth2/authorize": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Initiate User Authorization (Obtain Code)",
+        "description": "Redirects user to login and consent screen to get the Authorization Code. Required for all private data access.",
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Requested permissions (e.g., 'profile.compact cart.basic:write')."
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The Client ID issued to the application."
+          },
+          {
+            "name": "redirect_uri",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "The registered callback URL."
+          },
+          {
+            "name": "response_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "code"
+              ]
+            },
+            "description": "Must be 'code' for Authorization Code Grant."
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirect back to application with Authorization Code (browser redirect)."
+          }
+        }
+      }
+    }
+  }
+}
